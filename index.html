@@ -16,15 +16,15 @@
 
 <main>
     <section class="box">
-        <h3>01 / Конвертация валют</h3>
+        <h3>01 / Converter money</h3>
         <form id="converter-form">
-            <input type="number" id="amount" placeholder="Сумма" min="0" step="any" required>
+            <input type="number" id="amount" placeholder="Sum" min="0" step="any" required>
             <div class="currencies">
                 <select id="from"></select>
                 <button type="button" id="swap">⇄</button>
                 <select id="to"></select>
             </div>
-            <button type="submit" class="main-btn">Конвертировать</button>
+            <button type="submit" class="main-btn">Converter</button>
         </form>
         <div id="result"></div>
         <p id="rate-info"></p>
@@ -32,34 +32,34 @@
     </section>
 
     <section class="box">
-        <h3>02 / Избранные валюты</h3>
+        <h3>02 / favorite money</h3>
         <div id="favorites"></div>
-        <button id="add-favorite">+ Добавить валюту</button>
+        <button id="add-favorite">+ add money</button>
     </section>
 
     <section class="box">
-        <h3>03 / Сравнение валют</h3>
-        <p>Выберите валюты для сравнения</p>
+        <h3>03 / compair money</h3>
+        <p>choose money for compair</p>
         <select id="compare" multiple></select>
-        <button id="compare-btn" class="main-btn">Сравнить</button>
+        <button id="compare-btn" class="main-btn">compair</button>
         <div id="comparison"></div>
     </section>
 
     <section class="box">
-        <h3>04 / История конвертаций</h3>
+        <h3>04 / history of money</h3>
         <div id="history"></div>
-        <button id="clear-history">Очистить историю</button>
+        <button id="clear-history">clien</button>
     </section>
 
     <section class="box">
-        <h3>05 / График курса валют</h3>
+        <h3>05 / money grafic</h3>
         <div class="currencies">
             <select id="chart-from"></select>
             <select id="chart-to"></select>
         </div>
         <div class="period">
-            <button data-days="7">7 дней</button>
-            <button data-days="30">30 дней</button>
+            <button data-days="7">7 days</button>
+            <button data-days="30">30 days</button>
         </div>
         <div id="chart"></div>
     </section>
