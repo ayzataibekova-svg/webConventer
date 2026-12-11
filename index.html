@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Currency Converter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Currency<span>Box.</span></h2>
+    <p>Simple currency converter</p>
+</header>
+
+<main>
+    <section class="box">
+        <h3>01 / Конвертация валют</h3>
+        <form id="converter-form">
+            <input type="number" id="amount" placeholder="Сумма" min="0" step="any" required>
+            <div class="currencies">
+                <select id="from"></select>
+                <button type="button" id="swap">⇄</button>
+                <select id="to"></select>
+            </div>
+            <button type="submit" class="main-btn">Конвертировать</button>
+        </form>
+        <div id="result"></div>
+        <p id="rate-info"></p>
+        <p id="error" class="error hidden"></p>
+    </section>
+
+    <section class="box">
+        <h3>02 / Избранные валюты</h3>
+        <div id="favorites"></div>
+        <button id="add-favorite">+ Добавить валюту</button>
+    </section>
+
+    <section class="box">
+        <h3>03 / Сравнение валют</h3>
+        <p>Выберите валюты для сравнения</p>
+        <select id="compare" multiple></select>
+        <button id="compare-btn" class="main-btn">Сравнить</button>
+        <div id="comparison"></div>
+    </section>
+
+    <section class="box">
+        <h3>04 / История конвертаций</h3>
+        <div id="history"></div>
+        <button id="clear-history">Очистить историю</button>
+    </section>
+
+    <section class="box">
+        <h3>05 / График курса валют</h3>
+        <div class="currencies">
+            <select id="chart-from"></select>
+            <select id="chart-to"></select>
+        </div>
+        <div class="period">
+            <button data-days="7">7 дней</button>
+            <button data-days="30">30 дней</button>
+        </div>
+        <div id="chart"></div>
+    </section>
+</main>
+
+<footer>API :    open.er-api.com           api.frankfurter.dev             LocalStorage
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
