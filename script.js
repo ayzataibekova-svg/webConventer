@@ -257,5 +257,24 @@ function clearError(){
     errorEl.classList.add("hidden");
     errorEl.textContent="";
 }
+// Синий при очистке истории
+document.getElementById("clear-history").addEventListener("click",()=>{
+    document.body.style.backgroundColor="blue";
+});
 
+// Желтый при добавлении валюты
+document.getElementById("add-favorite").addEventListener("click",()=>{
+    document.body.style.backgroundColor="yellow";
+});
+
+// Красные квадраты при вводе 1 или 100
+const squares=document.querySelectorAll(".color-square");
+
+amountInput.addEventListener("input",()=>{
+    if(amountInput.value==="1"||amountInput.value==="67"){
+        squares.forEach(square=>square.style.backgroundColor="lightcoral");
+    }else{
+        squares.forEach(square=>square.style.backgroundColor="white");
+    }
+});
 loadCurrencies();
