@@ -135,7 +135,7 @@ button:hover{
     border-radius:2px 2px 0 0;
 }
 .color-square {
-    background-color: white;
+    background-color: green;
     transition: 0.3s;
 }
 
