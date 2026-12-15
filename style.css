@@ -143,6 +143,10 @@ body {
     background-color: #b9c5a1;
     color: white;
 }
+i {
+    color: pink;
+    font-size: 25px;
+}
 @media(max-width:550px){
     body{padding:15px}
     main{grid-template-columns:1fr}
