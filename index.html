@@ -14,10 +14,10 @@
     <h2>Currency<span>Box.</span></h2>
     <p>Simple currency converter</p>
 
-    <nav class="icons">
+    <nav>
         <a href="#converter-form"><i class="fa-solid fa-house"></i></a>
         <a href="#favorites"><i class="fa-solid fa-heart"></i></a>
-        <a href="#compare"><i class="fa-solid fa-coins"></i></a>
+        <a href="#compare"><i class="fa-solid fa-star"></i></a>
         <a href="#history"><i class="fa-solid fa-clock-rotate-left"></i></a>
         <a href="#chart"><i class="fa-solid fa-chart-line"></i></a>
     </nav>
@@ -26,27 +26,31 @@
 <main>
     <section class="box" id="converter">
         <h3 class="color-square">01 / Converter money</h3>
+
         <form id="converter-form">
             <input type="number" id="amount" placeholder="Sum" min="0" step="any" required>
+
             <div class="currencies">
                 <select id="from"></select>
                 <button type="button" id="swap">⇄</button>
                 <select id="to"></select>
             </div>
+
             <button type="submit" class="main-btn">Converter</button>
         </form>
+
         <div id="result"></div>
         <p id="rate-info"></p>
         <p id="error" class="error hidden"></p>
     </section>
 
-    <section class="box" id="favorite-box">
+    <section class="box" id="favorite-section">
         <h3 class="color-square">02 / favorite money</h3>
         <div id="favorites"></div>
         <button id="add-favorite">+ add money</button>
     </section>
 
-    <section class="box" id="compare-box">
+    <section class="box" id="comparison-section">
         <h3 class="color-square">03 / compair money</h3>
         <p>choose money for compair</p>
         <select id="compare" multiple></select>
@@ -54,29 +58,33 @@
         <div id="comparison"></div>
     </section>
 
-    <section class="box" id="history-box">
+    <section class="box" id="history-section">
         <h3 class="color-square">04 / history of money</h3>
         <div id="history"></div>
-        <button id="clear-history">Clear history</button>
+        <button id="clear-history">clear</button>
     </section>
 
-    <section class="box" id="chart-box">
+    <section class="box">
         <h3 class="color-square">05 / money grafic</h3>
+
         <div class="currencies">
             <select id="chart-from"></select>
             <select id="chart-to"></select>
         </div>
+
         <div class="period">
-            <button data-days="7">7 days</button>
-            <button data-days="30">30 days</button>
+            <button type="button" data-days="7">7 days</button>
+            <button type="button" data-days="30">30 days</button>
         </div>
+
         <div id="chart"></div>
     </section>
 </main>
 
-
-<footer>API :    open.er-api.com           api.frankfurter.dev             LocalStorage
+<footer>
+    API: open.er-api.com | api.frankfurter.dev | LocalStorage
 </footer>
+
 <script src="script.js"></script>
 </body>
 </html>
