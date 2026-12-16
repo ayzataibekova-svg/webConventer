@@ -197,7 +197,7 @@ button:hover{
     border-radius:3px;
 }
 body:has(#theme:checked) {
-    background-color: #009B77;
+    background-color: #00FF00 ;
 }
 
 footer{
