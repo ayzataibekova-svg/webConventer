@@ -1,280 +1,265 @@
 
-const API_URL="https://open.er-api.com/v6/latest/USD";
+const from = document.querySelector("#from");
+const to = document.querySelector("#to");
+const amount = document.querySelector("#amount");
+const form = document.querySelector("#converter-form");
+const result = document.querySelector("#result");
+const rateInfo = document.querySelector("#rate-info");
+const error = document.querySelector("#error");
 
-const amountInput=document.getElementById("amount");
-const fromSelect=document.getElementById("from");
-const toSelect=document.getElementById("to");
-const form=document.getElementById("converter-form");
-const resultEl=document.getElementById("result");
-const rateInfoEl=document.getElementById("rate-info");
-const errorEl=document.getElementById("error");
-const swapBtn=document.getElementById("swap");
+const favoritesBox = document.querySelector("#favorites");
+const addFavorite = document.querySelector("#add-favorite");
 
-let rates={};
-let currencies=[];
+const compare = document.querySelector("#compare");
+const compareBtn = document.querySelector("#compare-btn");
+const comparison = document.querySelector("#comparison");
+
+const history = document.querySelector("#history");
+const clearHistory = document.querySelector("#clear-history");
+
+const chartFrom = document.querySelector("#chart-from");
+const chartTo = document.querySelector("#chart-to");
+const chart = document.querySelector("#chart");
+
+let rates = {};
+
+let favorites = JSON.parse(localStorage.getItem("favorites") || '["EUR"]');
+let historyList = JSON.parse(localStorage.getItem("history") || "[]");
 
 // Загрузка валют
-async function loadCurrencies(){
-    try{
-        const res=await fetch(API_URL);
-        const data=await res.json();
 
-        if(data.result!=="success") throw new Error();
+async function loadCurrencies() {
+    try {
+        const response = await fetch("https://open.er-api.com/v6/latest/USD");
+        const data = await response.json();
 
-        rates=data.rates;
-        currencies=Object.keys(rates).sort();
+        if (data.result !== "success") {
+            throw new Error("Не удалось загрузить валюты");
+        }
 
-        [fromSelect,toSelect,document.getElementById("chart-from"),document.getElementById("chart-to"),document.getElementById("compare")].forEach((select)=>{
-            fillSelect(select,currencies);
+        rates = data.rates;
+
+        const currencies = Object.keys(rates);
+
+        [from, to, compare, chartFrom, chartTo].forEach(select => {
+            currencies.forEach(currency => {
+                const option = document.createElement("option");
+                option.value = currency;
+                option.textContent = currency;
+                select.appendChild(option);
+            });
         });
 
-        fromSelect.value="USD";
-        toSelect.value="EUR";
-        document.getElementById("chart-from").value="USD";
-        document.getElementById("chart-to").value="EUR";
+        from.value = "USD";
+        to.value = "EUR";
+        chartFrom.value = "USD";
+        chartTo.value = "EUR";
 
-        showFavorites();
-        showHistory();
-    }catch(e){
-        showError("Не удалось загрузить валюты");
+        renderFavorites();
+        renderHistory();
+
+    } catch (err) {
+        error.textContent = "Ошибка загрузки валют. Проверьте интернет.";
+        console.log(err);
     }
 }
 
-function fillSelect(select,list){
-    select.innerHTML="";
-    list.forEach(code=>{
-        const opt=document.createElement("option");
-        opt.value=code;
-        opt.textContent=code;
-        select.appendChild(opt);
-    });
-}
+// Конвертация валют
 
-// Конвертация
-async function convertCurrency(amount,from,to){
-    const res=await fetch(API_URL);
-    const data=await res.json();
-
-    if(data.result!=="success") throw new Error();
-
-    const rates=data.rates;
-    if(!rates[from]||!rates[to]) throw new Error();
-
-    const rate=rates[to]/rates[from];
-
-    return{
-        result:amount*rate,
-        rate,
-        date:data.time_last_update_utc
-    };
-}
-
-form.addEventListener("submit",async e=>{
+form.addEventListener("submit", function(e) {
     e.preventDefault();
-    clearError();
 
-    const amount=Number(amountInput.value);
-    const from=fromSelect.value;
-    const to=toSelect.value;
+    const sum = Number(amount.value);
+    const currencyFrom = from.value;
+    const currencyTo = to.value;
 
-    if(!amount||amount<=0){
-        showError("Введите сумму больше 0");
+    if (!sum || sum < 0) {
+        error.textContent = "Введите правильную сумму";
         return;
     }
 
-    if(from===to){
-        showError("Выберите разные валюты");
-        return;
-    }
+    error.textContent = "";
 
-    resultEl.textContent="Загрузка...";
+    const usd = sum / rates[currencyFrom];
+    const converted = usd * rates[currencyTo];
 
-    try{
-        const {result,rate,date}=await convertCurrency(amount,from,to);
+    const rate = rates[currencyTo] / rates[currencyFrom];
 
-        resultEl.textContent=`${amount.toFixed(2)} ${from} = ${result.toFixed(2)} ${to}`;
-        rateInfoEl.textContent=`1 ${from} = ${rate.toFixed(4)} ${to}`;
+    result.textContent = `${converted.toFixed(2)} ${currencyTo}`;
 
-        let history=JSON.parse(localStorage.getItem("history"))||[];
-        history.unshift(`${amount} ${from} = ${result.toFixed(2)} ${to}`);
-        localStorage.setItem("history",JSON.stringify(history.slice(0,10)));
+    rateInfo.textContent =
+        `1 ${currencyFrom} = ${rate.toFixed(4)} ${currencyTo}`;
 
-        showHistory();
-    }catch(e){
-        showError("Ошибка загрузки курса");
-        resultEl.textContent="";
-    }
+    const item = {
+        sum: sum,
+        from: currencyFrom,
+        to: currencyTo,
+        result: converted.toFixed(2)
+    };
+
+    historyList.unshift(item);
+    historyList = historyList.slice(0, 10);
+
+    localStorage.setItem("history", JSON.stringify(historyList));
+
+    renderHistory();
 });
 
-// Обмен валют
-swapBtn.addEventListener("click",()=>{
-    const temp=fromSelect.value;
-    fromSelect.value=toSelect.value;
-    toSelect.value=temp;
+// Поменять валюты местами
+
+document.querySelector("#swap").addEventListener("click", function() {
+    const oldFrom = from.value;
+    from.value = to.value;
+    to.value = oldFrom;
 });
 
-// Избранное
-document.getElementById("add-favorite").addEventListener("click",()=>{
-    const code=toSelect.value;
-    let favorites=JSON.parse(localStorage.getItem("favorites"))||[];
+// Избранные валюты
 
-    if(!favorites.includes(code)){
-        favorites.push(code);
-        localStorage.setItem("favorites",JSON.stringify(favorites));
-    }
+function renderFavorites() {
+    favoritesBox.innerHTML = "";
 
-    showFavorites();
-});
+    favorites.forEach(currency => {
+        const div = document.createElement("div");
+        div.className = "item";
 
-function showFavorites(){
-    const favorites=JSON.parse(localStorage.getItem("favorites"))||[];
-    document.getElementById("favorites").innerHTML="";
+        div.innerHTML = `
+            <span>${currency}</span>
+            <button class="delete">×</button>
+        `;
 
-    favorites.forEach(code=>{
-        const div=document.createElement("div");
-        div.className="item";
-        div.textContent=code;
+        div.querySelector(".delete").addEventListener("click", () => {
+            favorites = favorites.filter(c => c !== currency);
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+            renderFavorites();
+        });
 
-        const btn=document.createElement("button");
-        btn.textContent="×";
-        btn.onclick=()=>{
-            favorites.splice(favorites.indexOf(code),1);
-            localStorage.setItem("favorites",JSON.stringify(favorites));
-            showFavorites();
-        };
-
-        div.appendChild(btn);
-        document.getElementById("favorites").appendChild(div);
+        favoritesBox.appendChild(div);
     });
 }
+
+addFavorite.addEventListener("click", function() {
+    const currency = prompt("Введите валюту, например EUR:");
+
+    if (currency && rates[currency.toUpperCase()]) {
+        const code = currency.toUpperCase();
+
+        if (!favorites.includes(code)) {
+            favorites.push(code);
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+            renderFavorites();
+        }
+    } else if (currency) {
+        alert("Такой валюты нет!");
+    }
+});
 
 // Сравнение валют
-document.getElementById("compare-btn").addEventListener("click",async()=>{
-    const selected=[...document.getElementById("compare").selectedOptions].map(o=>o.value);
-    const amount=Number(amountInput.value)||1;
-    const from=fromSelect.value;
-    const box=document.getElementById("comparison");
 
-    box.innerHTML="Загрузка...";
+compareBtn.addEventListener("click", function() {
+    comparison.innerHTML = "";
 
-    try{
-        const res=await fetch(API_URL);
-        const data=await res.json();
+    const selected = Array.from(compare.selectedOptions);
 
-        if(data.result!=="success") throw new Error();
+    selected.forEach(option => {
+        const currency = option.value;
+        const value = rates[currency] / rates["USD"];
 
-        box.innerHTML="";
+        const div = document.createElement("div");
+        div.className = "item";
+        div.textContent = `1 USD = ${value.toFixed(4)} ${currency}`;
 
-        selected.forEach(code=>{
-            const value=amount*data.rates[code]/data.rates[from];
-            const div=document.createElement("div");
-            div.className="item";
-            div.textContent=`${code} — ${value.toFixed(2)}`;
-            box.appendChild(div);
-        });
-    }catch(e){
-        box.textContent="Ошибка загрузки";
-    }
+        comparison.appendChild(div);
+    });
 });
 
 // История
-function showHistory(){
-    const history=JSON.parse(localStorage.getItem("history"))||[];
-    const box=document.getElementById("history");
-    box.innerHTML="";
 
-    history.forEach(item=>{
-        const div=document.createElement("div");
-        div.className="item";
-        div.textContent=item;
-        box.appendChild(div);
+function renderHistory() {
+    history.innerHTML = "";
+
+    historyList.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.textContent =
+            `${item.sum} ${item.from} = ${item.result} ${item.to}`;
+
+        history.appendChild(div);
     });
 }
 
-document.getElementById("clear-history").addEventListener("click",()=>{
+clearHistory.addEventListener("click", function() {
+    historyList = [];
     localStorage.removeItem("history");
-    showHistory();
+    renderHistory();
 });
 
-// График курса за 7 или 30 дней
-async function showChart(days){
-    const from=document.getElementById("chart-from").value;
-    const to=document.getElementById("chart-to").value;
-    const box=document.getElementById("chart");
+// График валют
 
-    if(from===to){
-        box.textContent="Выберите разные валюты";
+async function loadChart(days) {
+    chart.innerHTML = "Загрузка...";
+
+    const currencyFrom = chartFrom.value;
+    const currencyTo = chartTo.value;
+
+    if (currencyFrom === currencyTo) {
+        chart.innerHTML = "Выберите разные валюты";
         return;
     }
 
-    box.textContent="Загрузка...";
+    try {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - days);
 
-    try{
-        const end=new Date();
-        const start=new Date();
-        start.setDate(end.getDate()-days);
+        const formatDate = date => date.toISOString().split("T")[0];
 
-        const format=d=>d.toISOString().split("T")[0];
+        const url = `https://api.frankfurter.dev/v1/${formatDate(start)}..${formatDate(end)}?from=${currencyFrom}&to=${currencyTo}`;
 
-        const url=`https://api.frankfurter.dev/v1/${format(start)}..${format(end)}?base=${from}&symbols=${to}`;
+        const response = await fetch(url);
+        const data = await response.json();
 
-        const res=await fetch(url);
-        const data=await res.json();
+        const values = Object.values(data.rates)
+            .map(day => day[currencyTo]);
 
-        const values=Object.values(data.rates).map(item=>item[to]);
-        const max=Math.max(...values);
-        const min=Math.min(...values);
+        if (!values.length) {
+            chart.textContent = "Нет данных для графика";
+            return;
+        }
 
-        box.innerHTML="";
+        const max = Math.max(...values);
+        const min = Math.min(...values);
 
-        values.forEach(value=>{
-            const bar=document.createElement("div");
-            bar.className="bar";
-            bar.style.height=`${20+(value-min)/(max-min||1)*110}px`;
-            bar.title=value.toFixed(4);
-            box.appendChild(bar);
+        chart.innerHTML = "";
+
+        values.forEach(value => {
+            const bar = document.createElement("div");
+            bar.className = "bar";
+
+            const height = max === min
+                ? 100
+                : 20 + ((value - min) / (max - min)) * 100;
+
+            bar.style.height = height + "%";
+            bar.title = value.toFixed(4);
+
+            chart.appendChild(bar);
         });
-    }catch(e){
-        box.textContent="График недоступен";
+
+    } catch (err) {
+        chart.textContent = "Не удалось загрузить график";
     }
 }
 
-document.querySelectorAll(".period button").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-        showChart(Number(btn.dataset.days));
+document.querySelectorAll(".period button").forEach(button => {
+    button.addEventListener("click", function() {
+        loadChart(Number(this.dataset.days));
     });
 });
 
-document.getElementById("chart-from").addEventListener("change",()=>showChart(7));
-document.getElementById("chart-to").addEventListener("change",()=>showChart(7));
+chartFrom.addEventListener("change", () => loadChart(7));
+chartTo.addEventListener("change", () => loadChart(7));
 
-function showError(msg){
-    errorEl.textContent=msg;
-    errorEl.classList.remove("hidden");
-}
+// Запуск
 
-function clearError(){
-    errorEl.classList.add("hidden");
-    errorEl.textContent="";
-}
-// Синий при очистке истории
-document.getElementById("clear-history").addEventListener("click",()=>{
-    document.body.style.backgroundColor="blue";
-});
-
-// Желтый при добавлении валюты
-document.getElementById("add-favorite").addEventListener("click",()=>{
-    document.body.style.backgroundColor="yellow";
-});
-
-// Красные квадраты при вводе 1 или 100
-const squares=document.querySelectorAll(".color-square");
-
-amountInput.addEventListener("input",()=>{
-    if(amountInput.value==="1"||amountInput.value==="67"){
-        squares.forEach(square=>square.style.backgroundColor="lightcoral");
-    }else{
-        squares.forEach(square=>square.style.backgroundColor="white");
-    }
-});
 loadCurrencies();
